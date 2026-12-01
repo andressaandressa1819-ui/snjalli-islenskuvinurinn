@@ -7,132 +7,270 @@
 <title>Snjalli íslenskuvinurinn</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f0e8;color:#263b38;font-family:Arial,sans-serif;text-align:center;padding:22px}
-main{max-width:520px;margin:auto}
-header{background:#d8eadc;padding:24px;border-radius:24px}
-.bear{font-size:75px}
+body{margin:0;background:#f4f0e8;color:#263b38;font-family:Arial,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+header{background:#d8eadc;padding:24px;border-radius:22px;text-align:center}
+.bear{font-size:65px}
 h1{font-size:27px}
-.card{background:white;padding:24px;margin-top:20px;border-radius:22px;box-shadow:0 4px 14px #0001}
-button{width:100%;padding:15px;margin:8px 0;border:0;border-radius:14px;background:#477c69;color:white;font-size:17px;cursor:pointer}
+.card{background:white;padding:22px;border-radius:24px;margin-top:20px;box-shadow:0 4px 18px #0001}
+button,select{width:100%;padding:15px;margin:8px 0;border:0;border-radius:15px;font-size:17px}
+button{background:#527d6c;color:white}
 button.option{background:#e6eee8;color:#263b38}
 button:active{transform:scale(.98)}
+select{background:white;color:#263b38;border:1px solid #aaa}
 .small{font-size:14px;color:#60736b}
-#feedback{font-weight:bold;margin:15px}
+#feedback{font-weight:bold;margin:15px 0;min-height:24px}
 </style>
 </head>
-<body><div style="text-align:center;padding:15px">
-  <label for="language">Choose your language:</label>
-  <select id="language">
-    <option value="is">Íslenska 🇮🇸</option>
-    <option value="pt">Português 🇧🇷</option>
-    <option value="en">English 🇬🇧</option>
-    <option value="es">Español 🇪🇸</option>
-    <option value="fr">Français 🇫🇷</option>
-    <option value="de">Deutsch 🇩🇪</option>
-  </select>
-</div>
+<body>
 <main>
+<div class="card">
+<label id="choose" for="language">Veldu tungumál:</label>
+<select id="language">
+<option value="is">Íslenska 🇮🇸</option>
+<option value="pt">Português 🇧🇷</option>
+<option value="en">English 🇬🇧</option>
+<option value="es">Español 🇪🇸</option>
+<option value="fr">Français 🇫🇷</option>
+<option value="de">Deutsch 🇩🇪</option>
+</select>
+</div>
+
 <header>
 <div class="bear">🐻</div>
 <h1>Snjalli íslenskuvinurinn</h1>
-<p>Velkomin! Lærðu íslensku með mér!</p>
+<p id="welcome"></p>
 </header>
 
 <div class="card">
-<h2>🌟 Veldu verkefni</h2>
-<button onclick="start('words')">📚 Orðaforði</button>
-<button onclick="start('grammar')">✏️ Málfræði</button>
-<button onclick="start('gender')">🌈 KK, KVK og HK</button>
-<p class="small">Stig: <span id="score">0</span> ⭐</p>
+<h2 id="activities"></h2>
+<button onclick="start('words')" id="wordsBtn"></button>
+<button onclick="start('grammar')" id="grammarBtn"></button>
+<button onclick="start('gender')" id="genderBtn"></button>
+<p id="scoreText">0 ⭐</p>
 </div>
 
-<div class="card" id="game" style="display:none">
-<p id="level">1. stig</p>
+<div class="card" id="quiz" style="display:none">
+<p id="progress"></p>
 <h2 id="question"></h2>
 <div id="answers"></div>
-<p id="feedback"></p>
-<button id="next" onclick="nextQuestion()" style="display:none">Næsta spurning ➜</button>
+<div id="feedback"></div>
+<button id="next" onclick="nextQuestion()" style="display:none"></button>
 </div>
 
 <div class="card">
-<h3>🇧🇷 Hjálp á português</h3>
-<p>Escolha uma atividade, responda às perguntas e ganhe estrelas!</p>
-<p class="small">Aprenda islandês um pouquinho todos os dias ❤️</p>
+<h3 id="helpTitle"></h3>
+<p id="helpText"></p>
 </div>
 </main>
 
 <script>
-const questions={
+const translations={
+is:{
+choose:"Veldu tungumál:",welcome:"Velkomin! Lærðu íslensku með mér!",
+activities:"Veldu verkefni",words:"📚 Orðaforði",grammar:"✏️ Málfræði",gender:"🌈 KK, KVK og HK",
+help:"Hjálp",helpText:"Veldu verkefni, svaraðu spurningum og safnaðu stjörnum!",
+score:"Stig",step:"Skref",of:"af",correct:"Rétt! Frábært! ⭐",wrong:"Ekki alveg rétt. Reyndu aftur!",next:"Næsta spurning",
+finish:"Þú kláraðir verkefnið! Vel gert! 🎉",again:"Veldu annað verkefni",
+questions:{
 words:[
-{q:"Hvað þýðir orðið 'hús'?",a:["Casa","Carro","Água"],c:0},
-{q:"Hvað þýðir 'hundur'?",a:["Gato","Cachorro","Cavalo"],c:1},
-{q:"Hvað þýðir 'vatn'?",a:["Leite","Pão","Água"],c:2},
-{q:"Hvað þýðir 'bók'?",a:["Livro","Mesa","Escola"],c:0}
-],
+["Hvað þýðir orðið 'hús'?","Hús","Bíll","Vatn",0],
+["Hvað þýðir orðið 'hundur'?","Köttur","Hundur","Fugl",1],
+["Hvað þýðir orðið 'bók'?","Bók","Borð","Stóll",0],
+["Hvað þýðir orðið 'vatn'?","Mjólk","Kaffi","Vatn",2]],
 grammar:[
-{q:"Ég ___ í skóla.",a:["er","ert","eru"],c:0},
-{q:"Hún ___ að læra.",a:["eru","er","ert"],c:1},
-{q:"Við ___ vinir.",a:["er","ert","erum"],c:2},
-{q:"Þú ___ dugleg.",a:["ert","er","eru"],c:0}
-],
+["Hvað er rétt?","Ég heitir Anna","Ég heiti Anna","Ég heita Anna",1],
+["Hvað er rétt?","Hann er góður","Hann eru góður","Hann vera góður",0],
+["Veldu rétta orðið: Hún ___ að læra.","eru","ert","er",2],
+["Veldu rétta orðið: Við ___ heima.","er","erum","ert",1]],
 gender:[
-{q:"Hvaða kyn er 'maður'?",a:["KK","KVK","HK"],c:0},
-{q:"Hvaða kyn er 'kona'?",a:["HK","KVK","KK"],c:1},
-{q:"Hvaða kyn er 'barn'?",a:["KVK","KK","HK"],c:2},
-{q:"Hvaða kyn er 'stelpa'?",a:["KK","KVK","HK"],c:1}
-]
+["Hvert er kynið á 'hestur'?","KK","KVK","HK",0],
+["Hvert er kynið á 'kona'?","KK","KVK","HK",1],
+["Hvert er kynið á 'barn'?","KK","KVK","HK",2],
+["Hvert er kynið á 'bíll'?","KK","KVK","HK",0]]
+}},
+pt:{
+choose:"Escolha o idioma:",welcome:"Bem-vinda! Aprenda islandês comigo!",
+activities:"Escolha uma atividade",words:"📚 Vocabulário",grammar:"✏️ Gramática",gender:"🌈 Masculino, feminino e neutro",
+help:"Ajuda",helpText:"Escolha uma atividade, responda às perguntas e ganhe estrelas!",
+score:"Pontos",step:"Etapa",of:"de",correct:"Correto! Muito bem! ⭐",wrong:"Não foi dessa vez. Tente novamente!",next:"Próxima pergunta",
+finish:"Você terminou a atividade! Muito bem! 🎉",again:"Escolha outra atividade",
+questions:{
+words:[
+["O que significa 'hús'?","Casa","Carro","Água",0],
+["O que significa 'hundur'?","Gato","Cachorro","Pássaro",1],
+["O que significa 'bók'?","Livro","Mesa","Cadeira",0],
+["O que significa 'vatn'?","Leite","Café","Água",2]],
+grammar:[
+["Qual frase está correta?","Ég heitir Anna","Ég heiti Anna","Ég heita Anna",1],
+["Qual frase está correta?","Hann er góður","Hann eru góður","Hann vera góður",0],
+["Complete: Hún ___ að læra.","eru","ert","er",2],
+["Complete: Við ___ heima.","er","erum","ert",1]],
+gender:[
+["Qual é o gênero de 'hestur'?","Masculino (KK)","Feminino (KVK)","Neutro (HK)",0],
+["Qual é o gênero de 'kona'?","Masculino (KK)","Feminino (KVK)","Neutro (HK)",1],
+["Qual é o gênero de 'barn'?","Masculino (KK)","Feminino (KVK)","Neutro (HK)",2],
+["Qual é o gênero de 'bíll'?","Masculino (KK)","Feminino (KVK)","Neutro (HK)",0]]
+}},
+en:{
+choose:"Choose your language:",welcome:"Welcome! Learn Icelandic with me!",
+activities:"Choose an activity",words:"📚 Vocabulary",grammar:"✏️ Grammar",gender:"🌈 Masculine, feminine and neuter",
+help:"Help",helpText:"Choose an activity, answer questions and earn stars!",
+score:"Points",step:"Step",of:"of",correct:"Correct! Great job! ⭐",wrong:"Not quite. Try again!",next:"Next question",
+finish:"You finished the activity! Well done! 🎉",again:"Choose another activity",
+questions:{
+words:[
+["What does 'hús' mean?","House","Car","Water",0],
+["What does 'hundur' mean?","Cat","Dog","Bird",1],
+["What does 'bók' mean?","Book","Table","Chair",0],
+["What does 'vatn' mean?","Milk","Coffee","Water",2]],
+grammar:[
+["Which sentence is correct?","Ég heitir Anna","Ég heiti Anna","Ég heita Anna",1],
+["Which sentence is correct?","Hann er góður","Hann eru góður","Hann vera góður",0],
+["Complete: Hún ___ að læra.","eru","ert","er",2],
+["Complete: Við ___ heima.","er","erum","ert",1]],
+gender:[
+["What is the gender of 'hestur'?","Masculine (KK)","Feminine (KVK)","Neuter (HK)",0],
+["What is the gender of 'kona'?","Masculine (KK)","Feminine (KVK)","Neuter (HK)",1],
+["What is the gender of 'barn'?","Masculine (KK)","Feminine (KVK)","Neuter (HK)",2],
+["What is the gender of 'bíll'?","Masculine (KK)","Feminine (KVK)","Neuter (HK)",0]]
+}},
+es:{
+choose:"Elige tu idioma:",welcome:"¡Bienvenida! ¡Aprende islandés conmigo!",
+activities:"Elige una actividad",words:"📚 Vocabulario",grammar:"✏️ Gramática",gender:"🌈 Masculino, femenino y neutro",
+help:"Ayuda",helpText:"Elige una actividad, responde las preguntas y gana estrellas!",
+score:"Puntos",step:"Paso",of:"de",correct:"¡Correcto! ¡Muy bien! ⭐",wrong:"No exactamente. ¡Inténtalo otra vez!",next:"Siguiente pregunta",
+finish:"¡Terminaste la actividad! ¡Muy bien! 🎉",again:"Elige otra actividad",
+questions:{
+words:[
+["¿Qué significa 'hús'?","Casa","Coche","Agua",0],
+["¿Qué significa 'hundur'?","Gato","Perro","Pájaro",1],
+["¿Qué significa 'bók'?","Libro","Mesa","Silla",0],
+["¿Qué significa 'vatn'?","Leche","Café","Agua",2]],
+grammar:[
+["¿Cuál frase es correcta?","Ég heitir Anna","Ég heiti Anna","Ég heita Anna",1],
+["¿Cuál frase es correcta?","Hann er góður","Hann eru góður","Hann vera góður",0],
+["Completa: Hún ___ að læra.","eru","ert","er",2],
+["Completa: Við ___ heima.","er","erum","ert",1]],
+gender:[
+["¿Qué género tiene 'hestur'?","Masculino (KK)","Femenino (KVK)","Neutro (HK)",0],
+["¿Qué género tiene 'kona'?","Masculino (KK)","Femenino (KVK)","Neutro (HK)",1],
+["¿Qué género tiene 'barn'?","Masculino (KK)","Femenino (KVK)","Neutro (HK)",2],
+["¿Qué género tiene 'bíll'?","Masculino (KK)","Femenino (KVK)","Neutro (HK)",0]]
+}},
+fr:{
+choose:"Choisissez votre langue :",welcome:"Bienvenue ! Apprenez l'islandais avec moi !",
+activities:"Choisissez une activité",words:"📚 Vocabulaire",grammar:"✏️ Grammaire",gender:"🌈 Masculin, féminin et neutre",
+help:"Aide",helpText:"Choisissez une activité, répondez aux questions et gagnez des étoiles !",
+score:"Points",step:"Étape",of:"sur",correct:"Correct ! Bravo ! ⭐",wrong:"Pas tout à fait. Réessayez !",next:"Question suivante",
+finish:"Vous avez terminé l'activité ! Bravo ! 🎉",again:"Choisissez une autre activité",
+questions:{
+words:[
+["Que signifie 'hús' ?","Maison","Voiture","Eau",0],
+["Que signifie 'hundur' ?","Chat","Chien","Oiseau",1],
+["Que signifie 'bók' ?","Livre","Table","Chaise",0],
+["Que signifie 'vatn' ?","Lait","Café","Eau",2]],
+grammar:[
+["Quelle phrase est correcte ?","Ég heitir Anna","Ég heiti Anna","Ég heita Anna",1],
+["Quelle phrase est correcte ?","Hann er góður","Hann eru góður","Hann vera góður",0],
+["Complétez : Hún ___ að læra.","eru","ert","er",2],
+["Complétez : Við ___ heima.","er","erum","ert",1]],
+gender:[
+["Quel est le genre de 'hestur' ?","Masculin (KK)","Féminin (KVK)","Neutre (HK)",0],
+["Quel est le genre de 'kona' ?","Masculin (KK)","Féminin (KVK)","Neutre (HK)",1],
+["Quel est le genre de 'barn' ?","Masculin (KK)","Féminin (KVK)","Neutre (HK)",2],
+["Quel est le genre de 'bíll' ?","Masculin (KK)","Féminin (KVK)","Neutre (HK)",0]]
+}},
+de:{
+choose:"Wähle deine Sprache:",welcome:"Willkommen! Lerne Isländisch mit mir!",
+activities:"Wähle eine Aktivität",words:"📚 Wortschatz",grammar:"✏️ Grammatik",gender:"🌈 Maskulin, feminin und neutral",
+help:"Hilfe",helpText:"Wähle eine Aktivität, beantworte Fragen und sammle Sterne!",
+score:"Punkte",step:"Schritt",of:"von",correct:"Richtig! Sehr gut! ⭐",wrong:"Nicht ganz. Versuch es noch einmal!",next:"Nächste Frage",
+finish:"Du hast die Aktivität abgeschlossen! Gut gemacht! 🎉",again:"Wähle eine andere Aktivität",
+questions:{
+words:[
+["Was bedeutet 'hús'?","Haus","Auto","Wasser",0],
+["Was bedeutet 'hundur'?","Katze","Hund","Vogel",1],
+["Was bedeutet 'bók'?","Buch","Tisch","Stuhl",0],
+["Was bedeutet 'vatn'?","Milch","Kaffee","Wasser",2]],
+grammar:[
+["Welcher Satz ist richtig?","Ég heitir Anna","Ég heiti Anna","Ég heita Anna",1],
+["Welcher Satz ist richtig?","Hann er góður","Hann eru góður","Hann vera góður",0],
+["Ergänze: Hún ___ að læra.","eru","ert","er",2],
+["Ergänze: Við ___ heima.","er","erum","ert",1]],
+gender:[
+["Welches Geschlecht hat 'hestur'?","Maskulin (KK)","Feminin (KVK)","Neutrum (HK)",0],
+["Welches Geschlecht hat 'kona'?","Maskulin (KK)","Feminin (KVK)","Neutrum (HK)",1],
+["Welches Geschlecht hat 'barn'?","Maskulin (KK)","Feminin (KVK)","Neutrum (HK)",2],
+["Welches Geschlecht hat 'bíll'?","Maskulin (KK)","Feminin (KVK)","Neutrum (HK)",0]]
+}}
 };
 
-let current=[],index=0,score=0,answered=false;
-
-function start(type){
-current=questions[type];
-index=0;
-document.getElementById("game").style.display="block";
+let lang="is",type="words",index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function updateLanguage(){
+lang=$("language").value;
+let t=translations[lang];
+$("choose").textContent=t.choose;
+$("welcome").textContent=t.welcome;
+$("activities").textContent=t.activities;
+$("wordsBtn").textContent=t.words;
+$("grammarBtn").textContent=t.grammar;
+$("genderBtn").textContent=t.gender;
+$("helpTitle").textContent=t.help;
+$("helpText").textContent=t.helpText;
+$("scoreText").textContent=t.score+": "+score+" ⭐";
+$("quiz").style.display="none";
+}
+$("language").addEventListener("change",updateLanguage);
+function start(selected){
+type=selected;index=0;
+$("quiz").style.display="block";
 showQuestion();
 }
-
 function showQuestion(){
+let t=translations[lang],q=t.questions[type][index];
 answered=false;
-let q=current[index];
-document.getElementById("level").textContent="Stig "+(index+1)+" af "+current.length;
-document.getElementById("question").textContent=q.q;
-document.getElementById("feedback").textContent="";
-document.getElementById("next").style.display="none";
-let area=document.getElementById("answers");
-area.innerHTML="";
-q.a.forEach((answer,i)=>{
+$("progress").textContent=t.step+" "+(index+1)+" "+t.of+" "+t.questions[type].length;
+$("question").textContent=q[0];
+$("answers").innerHTML="";
+q.slice(1,4).forEach((answer,i)=>{
 let b=document.createElement("button");
 b.className="option";
 b.textContent=answer;
 b.onclick=()=>check(i);
-area.appendChild(b);
+$("answers").appendChild(b);
 });
+$("feedback").textContent="";
+$("next").style.display="none";
 }
-
 function check(choice){
 if(answered)return;
 answered=true;
-let q=current[index];
-if(choice===q.c){
+let q=translations[lang].questions[type][index];
+let t=translations[lang];
+if(choice===q[4]){
 score+=10;
-document.getElementById("feedback").textContent="Rétt svar! Vel gert! ⭐";
+$("feedback").textContent=t.correct;
 }else{
-document.getElementById("feedback").textContent="Ekki alveg! Rétta svarið er: "+q.a[q.c];
+$("feedback").textContent=t.wrong;
 }
-document.getElementById("score").textContent=score;
-document.getElementById("next").style.display="block";
+$("scoreText").textContent=t.score+": "+score+" ⭐";
+$("next").textContent=t.next;
+$("next").style.display="block";
 }
-
 function nextQuestion(){
 index++;
-if(index>=current.length){
-document.getElementById("question").textContent="Frábært! Þú kláraðir verkefnið! 🎉";
-document.getElementById("answers").innerHTML="";
-document.getElementById("feedback").textContent="Þú fékkst "+score+" stig!";
-document.getElementById("next").style.display="none";
+let t=translations[lang];
+if(index>=t.questions[type].length){
+$("question").textContent=t.finish;
+$("progress").textContent="";
+$("answers").innerHTML="";
+$("feedback").textContent=t.score+": "+score+" ⭐";
+$("next").style.display="none";
 }else showQuestion();
 }
+updateLanguage();
 </script>
 </body>
 </html>
