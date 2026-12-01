@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snjalli íslenskuvinurinn</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f0e8;color:#263b38;font-family:Arial,sans-serif;text-align:center;padding:22px}
+main{max-width:520px;margin:auto}
+header{background:#d8eadc;padding:24px;border-radius:24px}
+.bear{font-size:75px}
+h1{font-size:27px}
+.card{background:white;padding:24px;margin-top:20px;border-radius:22px;box-shadow:0 4px 14px #0001}
+button{width:100%;padding:15px;margin:8px 0;border:0;border-radius:14px;background:#477c69;color:white;font-size:17px;cursor:pointer}
+button.option{background:#e6eee8;color:#263b38}
+button:active{transform:scale(.98)}
+.small{font-size:14px;color:#60736b}
+#feedback{font-weight:bold;margin:15px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="bear">🐻</div>
+<h1>Snjalli íslenskuvinurinn</h1>
+<p>Velkomin! Lærðu íslensku með mér!</p>
+</header>
+
+<div class="card">
+<h2>🌟 Veldu verkefni</h2>
+<button onclick="start('words')">📚 Orðaforði</button>
+<button onclick="start('grammar')">✏️ Málfræði</button>
+<button onclick="start('gender')">🌈 KK, KVK og HK</button>
+<p class="small">Stig: <span id="score">0</span> ⭐</p>
+</div>
+
+<div class="card" id="game" style="display:none">
+<p id="level">1. stig</p>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<p id="feedback"></p>
+<button id="next" onclick="nextQuestion()" style="display:none">Næsta spurning ➜</button>
+</div>
+
+<div class="card">
+<h3>🇧🇷 Hjálp á português</h3>
+<p>Escolha uma atividade, responda às perguntas e ganhe estrelas!</p>
+<p class="small">Aprenda islandês um pouquinho todos os dias ❤️</p>
+</div>
+</main>
+
+<script>
+const questions={
+words:[
+{q:"Hvað þýðir orðið 'hús'?",a:["Casa","Carro","Água"],c:0},
+{q:"Hvað þýðir 'hundur'?",a:["Gato","Cachorro","Cavalo"],c:1},
+{q:"Hvað þýðir 'vatn'?",a:["Leite","Pão","Água"],c:2},
+{q:"Hvað þýðir 'bók'?",a:["Livro","Mesa","Escola"],c:0}
+],
+grammar:[
+{q:"Ég ___ í skóla.",a:["er","ert","eru"],c:0},
+{q:"Hún ___ að læra.",a:["eru","er","ert"],c:1},
+{q:"Við ___ vinir.",a:["er","ert","erum"],c:2},
+{q:"Þú ___ dugleg.",a:["ert","er","eru"],c:0}
+],
+gender:[
+{q:"Hvaða kyn er 'maður'?",a:["KK","KVK","HK"],c:0},
+{q:"Hvaða kyn er 'kona'?",a:["HK","KVK","KK"],c:1},
+{q:"Hvaða kyn er 'barn'?",a:["KVK","KK","HK"],c:2},
+{q:"Hvaða kyn er 'stelpa'?",a:["KK","KVK","HK"],c:1}
+]
+};
+
+let current=[],index=0,score=0,answered=false;
+
+function start(type){
+current=questions[type];
+index=0;
+document.getElementById("game").style.display="block";
+showQuestion();
+}
+
+function showQuestion(){
+answered=false;
+let q=current[index];
+document.getElementById("level").textContent="Stig "+(index+1)+" af "+current.length;
+document.getElementById("question").textContent=q.q;
+document.getElementById("feedback").textContent="";
+document.getElementById("next").style.display="none";
+let area=document.getElementById("answers");
+area.innerHTML="";
+q.a.forEach((answer,i)=>{
+let b=document.createElement("button");
+b.className="option";
+b.textContent=answer;
+b.onclick=()=>check(i);
+area.appendChild(b);
+});
+}
+
+function check(choice){
+if(answered)return;
+answered=true;
+let q=current[index];
+if(choice===q.c){
+score+=10;
+document.getElementById("feedback").textContent="Rétt svar! Vel gert! ⭐";
+}else{
+document.getElementById("feedback").textContent="Ekki alveg! Rétta svarið er: "+q.a[q.c];
+}
+document.getElementById("score").textContent=score;
+document.getElementById("next").style.display="block";
+}
+
+function nextQuestion(){
+index++;
+if(index>=current.length){
+document.getElementById("question").textContent="Frábært! Þú kláraðir verkefnið! 🎉";
+document.getElementById("answers").innerHTML="";
+document.getElementById("feedback").textContent="Þú fékkst "+score+" stig!";
+document.getElementById("next").style.display="none";
+}else showQuestion();
+}
+</script>
+</body>
+</html>
